@@ -1,0 +1,519 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cohort Sentinel • Audit Console</title>
+<style>
+:root{color-scheme:dark;--ink:#deecec;--muted:#a5babb;--mint:#78f3ce;--panel:#102121;--edge:#2d4547}
+*{box-sizing:border-box}body{margin:auto;max-width:980px;padding:clamp(1rem,5vw,4rem);background:#071414;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+.eyebrow,small{font-family:ui-monospace,monospace;letter-spacing:.09em;color:var(--mint)}h1{font-size:clamp(2.8rem,8vw,6.3rem);letter-spacing:-.075em;line-height:.97;margin:.25em 0}
+.intro{max-width:58ch;color:var(--muted);font-size:1.14rem}label{display:block;margin:2rem 0 .3rem;font-weight:700}select,summary{font:inherit}select{max-width:100%;background:var(--panel);padding:.65rem;border:1px solid var(--edge);border-radius:.45rem;color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.65rem}.metrics div,details{background:var(--panel);padding:1rem;border:1px solid var(--edge);border-radius:.65rem}.metrics b,.metrics span{display:block}.metrics b{font-size:clamp(1.65rem,4vw,2.3rem);color:var(--mint)}.metrics .warn{color:#ffc083}.metrics span,footer{color:var(--muted)}
+table{width:100%;text-align:left;border-collapse:collapse;margin:1.1rem 0}caption{text-align:left;font-weight:bold}th,td{padding:.5rem .2rem;border-bottom:1px solid var(--edge)}details{margin:1rem 0}summary{cursor:pointer}pre{overflow:auto;font-size:.82rem}footer{border-top:1px solid var(--edge);padding-top:1rem;margin-top:2rem}a{color:var(--mint)}[hidden]{display:none}
+</style>
+<main><p class="eyebrow">RESEARCH METHODS / SYNTHETIC DATA</p><h1>Cohort Sentinel</h1>
+<p class="intro">Same number of rows. A different conclusion. Replay an audit of two simulated hospital feeds to see what a row-count check misses.</p>
+<label for="scenario">Replay a scenario</label>
+<select id="scenario"><option value="clean" >Clean</option><option value="feed-dropout" >Feed Dropout</option><option value="clock-shift" >Clock Shift</option><option value="code-drift" >Code Drift</option><option value="join-fanout" >Join Fanout</option><option value="compound" selected>Compound</option></select><section id="run-clean" hidden><h2>Clean</h2><div class="metrics"><div><small>ROW-COUNT BASELINE</small><b>PASS</b><span>200 → 200 rows</span></div><div><small>AUDIT GATE</small><b class="">CLEAR*</b><span>0 reasons to hold</span></div><div><small>SOUTH · COMPLETE CASES</small><b>39% → 39%</b><span>39/100 → 39/100</span></div></div><p>No site checks triggered. All four screens ran.</p><details><summary>Inspect tool trace</summary><pre>[
+  {
+    &quot;tool&quot;: &quot;profile&quot;,
+    &quot;result&quot;: {
+      &quot;reference&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      },
+      &quot;current&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:coding&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;publish_audit&quot;,
+    &quot;result&quot;: {
+      &quot;status&quot;: &quot;clear for this synthetic gate&quot;,
+      &quot;hold_reasons&quot;: []
+    }
+  }
+]</pre></details></section><section id="run-feed-dropout" hidden><h2>Feed Dropout</h2><div class="metrics"><div><small>ROW-COUNT BASELINE</small><b>PASS</b><span>200 → 200 rows</span></div><div><small>AUDIT GATE</small><b class="warn">HOLD</b><span>1 reasons to hold</span></div><div><small>SOUTH · COMPLETE CASES</small><b>39% → 23%</b><span>39/100 → 15/65</span></div></div><table><caption>Site-level evidence · flagged rows / total</caption><thead><tr><th scope='col'>Check</th><th scope='col'>North</th><th scope='col'>South</th></tr></thead><tbody><tr><th scope='row'>Missingness</th><td>0/100</td><td>35/100</td></tr></tbody></table><details><summary>Inspect tool trace</summary><pre>[
+  {
+    &quot;tool&quot;: &quot;profile&quot;,
+    &quot;result&quot;: {
+      &quot;reference&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      },
+      &quot;current&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 35,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.175
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 35,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.35
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:coding&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;publish_audit&quot;,
+    &quot;result&quot;: {
+      &quot;status&quot;: &quot;hold&quot;,
+      &quot;hold_reasons&quot;: [
+        &quot;missingness&quot;
+      ]
+    }
+  }
+]</pre></details></section><section id="run-clock-shift" hidden><h2>Clock Shift</h2><div class="metrics"><div><small>ROW-COUNT BASELINE</small><b>PASS</b><span>200 → 200 rows</span></div><div><small>AUDIT GATE</small><b class="warn">HOLD</b><span>1 reasons to hold</span></div><div><small>SOUTH · COMPLETE CASES</small><b>39% → 42%</b><span>39/100 → 34/80</span></div></div><table><caption>Site-level evidence · flagged rows / total</caption><thead><tr><th scope='col'>Check</th><th scope='col'>North</th><th scope='col'>South</th></tr></thead><tbody><tr><th scope='row'>Chronology</th><td>0/100</td><td>20/100</td></tr></tbody></table><details><summary>Inspect tool trace</summary><pre>[
+  {
+    &quot;tool&quot;: &quot;profile&quot;,
+    &quot;result&quot;: {
+      &quot;reference&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      },
+      &quot;current&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 20,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.1
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 20,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.2
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:coding&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;publish_audit&quot;,
+    &quot;result&quot;: {
+      &quot;status&quot;: &quot;hold&quot;,
+      &quot;hold_reasons&quot;: [
+        &quot;chronology&quot;
+      ]
+    }
+  }
+]</pre></details></section><section id="run-code-drift" hidden><h2>Code Drift</h2><div class="metrics"><div><small>ROW-COUNT BASELINE</small><b>PASS</b><span>200 → 200 rows</span></div><div><small>AUDIT GATE</small><b class="warn">HOLD</b><span>1 reasons to hold</span></div><div><small>SOUTH · COMPLETE CASES</small><b>39% → 36%</b><span>39/100 → 29/80</span></div></div><table><caption>Site-level evidence · flagged rows / total</caption><thead><tr><th scope='col'>Check</th><th scope='col'>North</th><th scope='col'>South</th></tr></thead><tbody><tr><th scope='row'>Coding</th><td>0/100</td><td>20/100</td></tr></tbody></table><details><summary>Inspect tool trace</summary><pre>[
+  {
+    &quot;tool&quot;: &quot;profile&quot;,
+    &quot;result&quot;: {
+      &quot;reference&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      },
+      &quot;current&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:coding&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 20,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.1
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:coding&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 20,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.2
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;publish_audit&quot;,
+    &quot;result&quot;: {
+      &quot;status&quot;: &quot;hold&quot;,
+      &quot;hold_reasons&quot;: [
+        &quot;coding&quot;
+      ]
+    }
+  }
+]</pre></details></section><section id="run-join-fanout" hidden><h2>Join Fanout</h2><div class="metrics"><div><small>ROW-COUNT BASELINE</small><b>PASS</b><span>200 → 200 rows</span></div><div><small>AUDIT GATE</small><b class="warn">HOLD</b><span>1 reasons to hold</span></div><div><small>SOUTH · COMPLETE CASES</small><b>39% → 41%</b><span>39/100 → 29/70</span></div></div><table><caption>Site-level evidence · flagged rows / total</caption><thead><tr><th scope='col'>Check</th><th scope='col'>North</th><th scope='col'>South</th></tr></thead><tbody><tr><th scope='row'>Duplicates</th><td>0/100</td><td>30/100</td></tr></tbody></table><details><summary>Inspect tool trace</summary><pre>[
+  {
+    &quot;tool&quot;: &quot;profile&quot;,
+    &quot;result&quot;: {
+      &quot;reference&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      },
+      &quot;current&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:coding&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 0,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.0
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 30,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.15
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 30,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.3
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;publish_audit&quot;,
+    &quot;result&quot;: {
+      &quot;status&quot;: &quot;hold&quot;,
+      &quot;hold_reasons&quot;: [
+        &quot;duplicates&quot;
+      ]
+    }
+  }
+]</pre></details></section><section id="run-compound" ><h2>Compound</h2><div class="metrics"><div><small>ROW-COUNT BASELINE</small><b>PASS</b><span>200 → 200 rows</span></div><div><small>AUDIT GATE</small><b class="warn">HOLD</b><span>4 reasons to hold</span></div><div><small>SOUTH · COMPLETE CASES</small><b>39% → 50%</b><span>39/100 → 5/10</span></div></div><table><caption>Site-level evidence · flagged rows / total</caption><thead><tr><th scope='col'>Check</th><th scope='col'>North</th><th scope='col'>South</th></tr></thead><tbody><tr><th scope='row'>Missingness</th><td>0/100</td><td>35/100</td></tr><tr><th scope='row'>Chronology</th><td>0/100</td><td>20/100</td></tr><tr><th scope='row'>Coding</th><td>0/100</td><td>20/100</td></tr><tr><th scope='row'>Duplicates</th><td>0/100</td><td>30/100</td></tr></tbody></table><details><summary>Inspect tool trace</summary><pre>[
+  {
+    &quot;tool&quot;: &quot;profile&quot;,
+    &quot;result&quot;: {
+      &quot;reference&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      },
+      &quot;current&quot;: {
+        &quot;North&quot;: {
+          &quot;rows&quot;: 100
+        },
+        &quot;South&quot;: {
+          &quot;rows&quot;: 100
+        }
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 35,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.175
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:missingness&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 35,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.35
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 20,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.1
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:chronology&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 20,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.2
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:coding&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 20,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.1
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:coding&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 20,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.2
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;screen:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;flagged&quot;: 30,
+      &quot;rows&quot;: 200,
+      &quot;fraction&quot;: 0.15
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;slice:duplicates&quot;,
+    &quot;result&quot;: {
+      &quot;North&quot;: {
+        &quot;flagged&quot;: 0,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.0
+      },
+      &quot;South&quot;: {
+        &quot;flagged&quot;: 30,
+        &quot;rows&quot;: 100,
+        &quot;fraction&quot;: 0.3
+      }
+    }
+  },
+  {
+    &quot;tool&quot;: &quot;publish_audit&quot;,
+    &quot;result&quot;: {
+      &quot;status&quot;: &quot;hold&quot;,
+      &quot;hold_reasons&quot;: [
+        &quot;chronology&quot;,
+        &quot;coding&quot;,
+        &quot;duplicates&quot;,
+        &quot;missingness&quot;
+      ]
+    }
+  }
+]</pre></details></section><p><strong>Fixture benchmark:</strong> agent held 25 of 25 planted-fault runs; row counting held 0 of 25. Both cleared 5 of 5 clean runs.</p><footer>*Clear means the fixture cleared these four checks, not that it is fit for clinical use. This browser view replays precomputed offline traces. No uploads, patient data, AI calls, or server required. <a href="https://github.com/nathannunes/cohort-sentinel">Source and methods</a></footer>
+</main><script>
+const select = document.querySelector('#scenario');
+function show(){for(const panel of document.querySelectorAll('section[id^="run-"]')) panel.hidden=panel.id!=='run-'+select.value;}
+select.addEventListener('change',show); show();
+</script></html>
